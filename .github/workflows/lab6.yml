@@ -25,7 +25,7 @@ jobs:
           if [ "$VARIANT" = broken ]; then broken=true; fi
           docker build --build-arg BUILD_ID="$GITHUB_SHA-$GITHUB_RUN_ID-$VARIANT" --build-arg BROKEN="$broken" -t lab6:candidate .
           docker image inspect lab6:candidate --format '{{.Id}}' > image-id.txt
-            - name: Test candidate image
+      - name: Test candidate image
         shell: bash
         run: |
           docker run -d --name lab6-test -p 127.0.0.1:8080:8080 lab6:candidate
@@ -43,6 +43,7 @@ jobs:
           docker logs lab6-test > test-container.log 2>&1
           docker rm -f lab6-test
           docker run -d --name lab6-stage -p 127.0.0.1:8080:8080 lab6:candidate
+          sleep 2
           docker inspect lab6-stage --format '{{.Image}}' > deployed-image-id.txt
           diff image-id.txt deployed-image-id.txt
           python3 test_probe.py > smoke-report.txt 2>&1
